@@ -193,6 +193,7 @@ function showEndScreen() {
   titleScreen.hidden = true;
   gameScreen.hidden = true;
   endScreen.hidden = false;
+  document.body.classList.remove('game-active');
   document.querySelector('.game-grid').innerHTML = '';
   streakRewardText.innerHTML = '';
   scoreUpdateText.textContent = '';
@@ -203,6 +204,7 @@ function showGameScreen() {
   endScreen.hidden = true;
   gameScreen.hidden = false;
   document.body.classList.remove('title-active');
+  document.body.classList.add('game-active');
 }
 
 function showTitleScreen() {
@@ -211,6 +213,7 @@ function showTitleScreen() {
   titleScreen.hidden = false;
   gameScreen.hidden = true;
   endScreen.hidden = true;
+  document.body.classList.remove('game-active');
   document.body.classList.add('title-active');
   document.querySelector('.game-grid').innerHTML = '';
   currentStreakElement.textContent = '0';
