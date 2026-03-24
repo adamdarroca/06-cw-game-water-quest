@@ -5,18 +5,43 @@
   <meta name="viewport" content="width=device-width">
   <title>Water Quest</title>
   <link href="style.css" rel="stylesheet" type="text/css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer" />
 </head>
-<body>
+<body class="title-active">
   <div class="container">
-    <h1>Water Quest</h1>
-    <p class="game-instructions">Collect 20 items to complete the game!</p>
-    <div class="stats">
-      <p>Cans Collected: <span id="current-cans">0</span></p>
-      <p>Time Left: <span id="timer">30</span>s</p>
-    </div>
-    <div id="achievements" class="achievement"></div>
-    <div class="game-grid"></div>
-    <button id="start-game">Start Game</button>
+    <section id="title-screen" class="screen">
+      <h1>WATERQUEST</h1>
+      <p class="game-instructions">Tap jerry cans. Deliver clean Water</p>
+      <button id="start-game">Start Game</button>
+    </section>
+
+    <section id="game-screen" class="screen" hidden>
+      <button id="home-button" class="home-button" aria-label="Back to title screen">
+        <i class="fa-solid fa-house"></i>
+      </button>
+      <div class="stats">
+        <p>Score: <span id="current-cans">0</span></p>
+        <p>Streak: <span id="current-streak">0</span></p>
+        <p>Time Left: <span id="timer">30</span>s</p>
+      </div>
+      <div id="achievements" class="achievement"></div>
+      <div class="game-grid"></div>
+      <div class="score-update">
+        <h3>Score Update:</h3>
+        <p id="streak-reward-text"></p>
+        <p id="score-update-text"></p>
+      </div>
+    </section>
+
+    <section id="end-screen" class="screen" hidden>
+      <button id="end-home-button" class="home-button" aria-label="Back to title screen">
+        <i class="fa-solid fa-house"></i>
+      </button>
+      <h1>TIMES UP</h1>
+      <h2 id="final-score">SCORE: 0</h2>
+      <h3 id="final-longest-streak">LONGEST STREAK: 0</h3>
+      <p id="liters-delivered">You helped deliver 0 liters of water!</p>
+    </section>
   </div>
   <script src="script.js"></script>
 </body>
