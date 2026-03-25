@@ -83,6 +83,13 @@ body.game-active .container {
   text-align: center;
 }
 
+#title-screen h1 {
+  font-family: 'Montserrat', 'Avenir Next', Avenir, Futura, 'Century Gothic', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #77A8BB;
+}
+
 body.title-active #title-screen {
   min-height: 100%;
   display: flex;
@@ -110,6 +117,20 @@ body.title-active #title-screen {
 body.game-active #game-screen {
   min-height: calc(100vh - 80px);
   min-height: calc(100dvh - 80px);
+  background:
+    radial-gradient(circle at 12% 14%, rgba(125, 86, 50, 0.22) 0 56px, transparent 57px) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 78% 18%, rgba(143, 100, 63, 0.2) 0 64px, transparent 65px) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 28% 74%, rgba(124, 84, 48, 0.2) 0 72px, transparent 73px) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 86% 76%, rgba(140, 98, 60, 0.18) 0 68px, transparent 69px) 0 0 / 100% 100% no-repeat,
+    repeating-linear-gradient(72deg, transparent 0 4px, rgba(76, 128, 56, 0.92) 4px 6px, transparent 6px 11px) 8% 20% / 128px 62px no-repeat,
+    repeating-linear-gradient(108deg, transparent 0 4px, rgba(92, 145, 67, 0.9) 4px 6px, transparent 6px 12px) 23% 68% / 116px 58px no-repeat,
+    repeating-linear-gradient(76deg, transparent 0 5px, rgba(71, 120, 52, 0.88) 5px 7px, transparent 7px 12px) 43% 30% / 138px 68px no-repeat,
+    repeating-linear-gradient(102deg, transparent 0 4px, rgba(100, 155, 74, 0.94) 4px 6px, transparent 6px 11px) 61% 54% / 122px 64px no-repeat,
+    repeating-linear-gradient(80deg, transparent 0 5px, rgba(82, 134, 60, 0.88) 5px 7px, transparent 7px 12px) 74% 26% / 130px 62px no-repeat,
+    repeating-linear-gradient(98deg, transparent 0 4px, rgba(88, 142, 64, 0.92) 4px 6px, transparent 6px 11px) 89% 66% / 120px 60px no-repeat,
+    repeating-linear-gradient(74deg, transparent 0 4px, rgba(79, 126, 57, 0.88) 4px 6px, transparent 6px 10px) 12% 88% / 110px 54px no-repeat,
+    repeating-linear-gradient(106deg, transparent 0 4px, rgba(95, 148, 68, 0.9) 4px 6px, transparent 6px 11px) 54% 84% / 126px 58px no-repeat,
+    #c9a57a;
 }
 
 #end-screen {
@@ -155,6 +176,29 @@ body.game-active #game-screen {
   background-color: #1f7fca;
 }
 
+.reset-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background-color: #003366;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  line-height: 1;
+  z-index: 2;
+}
+
+.reset-button:hover {
+  background-color: #1f2f5f;
+}
+
 h1 {
   text-align: center;
   font-size: 30px;
@@ -170,9 +214,14 @@ h1 img {
 }
 
 .game-instructions {
-  font-size: 18px;
+  font-size: 16px;
   margin-bottom: 30px;
   text-align: center;
+}
+
+#title-screen .game-instructions {
+  font-family: 'Open Sans', Arial, sans-serif;
+  font-weight: 400;
 }
 
 .stats {
@@ -206,9 +255,58 @@ body.game-active .game-grid {
   transform: translateY(16px);
 }
 
+@media (max-width: 430px) and (max-height: 950px) {
+  .container {
+    width: 100vw;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  #end-screen {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding-top: 0;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  body.game-active #game-screen {
+    width: 100vw;
+    min-height: 100vh;
+    min-height: 100dvh;
+    justify-content: center;
+    gap: 14px;
+    padding-top: 16px;
+  }
+
+  body.game-active .game-grid {
+    margin-top: 0;
+    transform: none;
+  }
+
+  body.game-active .score-update {
+    margin-top: 10px;
+    margin-bottom: 0;
+  }
+
+  .stats {
+    margin-bottom: 12px;
+  }
+}
+
 .score-update {
   width: 100%;
-  max-width: 320px;
+  max-width: 380px;
   margin: 24px auto 0;
   padding: 12px 16px;
   border-radius: 8px;
@@ -233,6 +331,8 @@ body.game-active .score-update {
   font-size: 26px;
   font-weight: 900;
   line-height: 1.2;
+  white-space: nowrap;
+  font-family: 'Playfair Display', serif;
 }
 
 .rainbow-letter {
@@ -247,6 +347,11 @@ body.game-active .score-update {
   font-size: 18px;
   font-weight: bold;
   color: #159A48;
+  font-family: 'Playfair Display', serif;
+}
+
+.score-update p.toxic-penalty {
+  color: #8C1D40;
 }
 
 .water-can.is-popping {
@@ -300,6 +405,10 @@ body.game-active .score-update {
   transform-origin: center; /* Ensure scaling happens from the center */
 }
 
+.water-can-red {
+  background-image: url('img/water-can-maroon.png');
+}
+
 @keyframes popUp {
   0% {
     transform: scale(0.5); /* Start scaling from the center */
@@ -325,4 +434,6 @@ button {
 
 #start-game {
   background-color: #003366;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-weight: 500;
 }

@@ -9,6 +9,8 @@ const gameScreen = document.getElementById('game-screen');
 const endScreen = document.getElementById('end-screen');
 const homeButton = document.getElementById('home-button');
 const endHomeButton = document.getElementById('end-home-button');
+const gameResetButton = document.getElementById('game-reset-button');
+const endResetButton = document.getElementById('end-reset-button');
 const currentCansElement = document.getElementById('current-cans');
 const currentStreakElement = document.getElementById('current-streak');
 const timerElement = document.getElementById('timer');
@@ -18,7 +20,7 @@ const gameGrid = document.querySelector('.game-grid');
 const finalScoreElement = document.getElementById('final-score');
 const finalLongestStreakElement = document.getElementById('final-longest-streak');
 const litersDeliveredElement = document.getElementById('liters-delivered');
-const RAINBOW_COLORS = ['#F5402C', '#FF902A', '#2E9DF7', '#4FCB53', '#7A41FF'];
+const RAINBOW_COLORS = ['#FFC907', '#003366', '#77A8BB', '#1A1A1A', '#FED8C1', '#BF6C46', '#4C8038'];
 const STREAK_REWARD_MESSAGES = {
   5: 'Speedy Deliveries!',
   10: 'Hydration Hero! 💧',
@@ -30,7 +32,12 @@ let timeLeft = 30;
 let currentStreak = 0;
 let longestStreak = 0;
 let currentCanClicked = true;
+let currentCanWasToxic = false;
 let audioContext;
+const TOXIC_CAN_INTERVAL = 7;
+const SCORE_MESSAGE_DURATION_MS = 850;
+let cansSpawnedInCycle = 0;
+let toxicCanSlot = Math.floor(Math.random() * TOXIC_CAN_INTERVAL);
 
 function playWaterDropletSound() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -72,6 +79,68 @@ function playWaterDropletSound() {
   }
 }
 
+function playToxicBuzzSound() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+
+  try {
+    if (!audioContext) {
+      audioContext = new AudioCtx();
+    }
+    if (audioContext.state === 'suspended') {
+      audioContext.resume();
+    }
+
+    const now = audioContext.currentTime;
+    const duration = 0.14;
+
+    const oscillatorA = audioContext.createOscillator();
+    oscillatorA.type = 'sawtooth';
+    oscillatorA.frequency.setValueAtTime(170, now);
+    oscillatorA.frequency.linearRampToValueAtTime(150, now + duration);
+
+    const oscillatorB = audioContext.createOscillator();
+    oscillatorB.type = 'square';
+    oscillatorB.frequency.setValueAtTime(168, now);
+    oscillatorB.frequency.linearRampToValueAtTime(148, now + duration);
+
+    const buzzGain = audioContext.createGain();
+    buzzGain.gain.setValueAtTime(0.0001, now);
+    buzzGain.gain.linearRampToValueAtTime(0.05, now + 0.012);
+    buzzGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    const lfo = audioContext.createOscillator();
+    lfo.type = 'square';
+    lfo.frequency.setValueAtTime(42, now);
+
+    const lfoDepth = audioContext.createGain();
+    lfoDepth.gain.setValueAtTime(0.018, now);
+
+    const bandpass = audioContext.createBiquadFilter();
+    bandpass.type = 'bandpass';
+    bandpass.frequency.setValueAtTime(260, now);
+    bandpass.Q.setValueAtTime(2.2, now);
+
+    oscillatorA.connect(bandpass);
+    oscillatorB.connect(bandpass);
+    bandpass.connect(buzzGain);
+    buzzGain.connect(audioContext.destination);
+
+    lfo.connect(lfoDepth);
+    lfoDepth.connect(buzzGain.gain);
+
+    oscillatorA.start(now);
+    oscillatorB.start(now);
+    lfo.start(now);
+
+    oscillatorA.stop(now + duration);
+    oscillatorB.stop(now + duration);
+    lfo.stop(now + duration);
+  } catch (error) {
+    // Ignore audio issues so gameplay remains uninterrupted.
+  }
+}
+
 function buildRainbowMessage(message) {
   return [...message].map((character) => {
     if (character === ' ') return '<span class="rainbow-letter">&nbsp;</span>';
@@ -99,8 +168,8 @@ function spawnWaterCan() {
   if (!gameActive) return; // Stop if the game is not active
   const cells = document.querySelectorAll('.grid-cell');
 
-  // Reset streak only when the previously shown can was not clicked.
-  if (!currentCanClicked) {
+  // Reset streak only when a missed can was clean water.
+  if (!currentCanClicked && !currentCanWasToxic) {
     currentStreak = 0;
     currentStreakElement.textContent = currentStreak;
   }
@@ -113,9 +182,18 @@ function spawnWaterCan() {
   const randomCell = cells[Math.floor(Math.random() * cells.length)];
 
   // Use a template literal to create the wrapper and water-can element
+  const isToxicCan = cansSpawnedInCycle === toxicCanSlot;
+  currentCanWasToxic = isToxicCan;
+  cansSpawnedInCycle += 1;
+  if (cansSpawnedInCycle === TOXIC_CAN_INTERVAL) {
+    cansSpawnedInCycle = 0;
+    toxicCanSlot = Math.floor(Math.random() * TOXIC_CAN_INTERVAL);
+  }
+  const canClassName = isToxicCan ? 'water-can water-can-red' : 'water-can';
+
   randomCell.innerHTML = `
     <div class="water-can-wrapper">
-      <div class="water-can"></div>
+      <div class="${canClassName}"></div>
     </div>
   `;
 }
@@ -125,10 +203,35 @@ function collectWaterCan(event) {
   const waterCan = event.target.closest('.water-can');
   if (!waterCan) return;
   if (waterCan.classList.contains('is-popping')) return;
-
-  playWaterDropletSound();
   currentCanClicked = true;
 
+  const isToxicCan = waterCan.classList.contains('water-can-red');
+
+  if (isToxicCan) {
+    playToxicBuzzSound();
+    currentCans -= 5;
+    currentStreak = 0;
+    currentCansElement.textContent = currentCans;
+    currentStreakElement.textContent = currentStreak;
+    streakRewardText.innerHTML = '';
+    scoreUpdateText.textContent = '-5 Toxic!';
+    scoreUpdateText.classList.add('toxic-penalty');
+    clearTimeout(scoreUpdateTimeout);
+    scoreUpdateTimeout = setTimeout(() => {
+      streakRewardText.innerHTML = '';
+      scoreUpdateText.textContent = '';
+      scoreUpdateText.classList.remove('toxic-penalty');
+    }, SCORE_MESSAGE_DURATION_MS);
+
+    waterCan.classList.add('is-popping');
+    setTimeout(() => {
+      const cell = waterCan.closest('.grid-cell');
+      if (cell) cell.innerHTML = '';
+    }, 180);
+    return;
+  }
+
+  playWaterDropletSound();
   currentCans += 10;
   currentStreak += 1;
   longestStreak = Math.max(longestStreak, currentStreak);
@@ -137,11 +240,13 @@ function collectWaterCan(event) {
   const rewardMessage = STREAK_REWARD_MESSAGES[currentStreak];
   streakRewardText.innerHTML = rewardMessage ? buildRainbowMessage(rewardMessage) : '';
   scoreUpdateText.textContent = '+10 Clean Water!';
+  scoreUpdateText.classList.remove('toxic-penalty');
   clearTimeout(scoreUpdateTimeout);
   scoreUpdateTimeout = setTimeout(() => {
     streakRewardText.innerHTML = '';
     scoreUpdateText.textContent = '';
-  }, 500);
+    scoreUpdateText.classList.remove('toxic-penalty');
+  }, SCORE_MESSAGE_DURATION_MS);
 
   waterCan.classList.add('is-popping');
   setTimeout(() => {
@@ -159,6 +264,9 @@ function startGame() {
   currentStreak = 0;
   longestStreak = 0;
   currentCanClicked = true;
+  currentCanWasToxic = false;
+  cansSpawnedInCycle = 0;
+  toxicCanSlot = Math.floor(Math.random() * TOXIC_CAN_INTERVAL);
   timeLeft = 30;
   currentCansElement.textContent = currentCans;
   currentStreakElement.textContent = currentStreak;
@@ -222,6 +330,13 @@ function showTitleScreen() {
   scoreUpdateText.textContent = '';
 }
 
+function resetAndStartNewGame() {
+  endGame();
+  clearTimeout(scoreUpdateTimeout);
+  showGameScreen();
+  startGame();
+}
+
 // Set up click handler for the start button
 document.getElementById('start-game').addEventListener('click', () => {
   showGameScreen();
@@ -230,4 +345,6 @@ document.getElementById('start-game').addEventListener('click', () => {
 
 homeButton.addEventListener('click', showTitleScreen);
 endHomeButton.addEventListener('click', showTitleScreen);
+gameResetButton.addEventListener('click', resetAndStartNewGame);
+endResetButton.addEventListener('click', resetAndStartNewGame);
 gameGrid.addEventListener('click', collectWaterCan);
