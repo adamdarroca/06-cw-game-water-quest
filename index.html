@@ -15,7 +15,11 @@
     <section id="title-screen" class="screen">
       <h1>WATERQUEST</h1>
       <p class="game-instructions">Tap jerry cans. Deliver clean Water</p>
-      <button id="start-game">Start Game</button>
+      <div class="mode-buttons" role="group" aria-label="Choose game difficulty">
+        <button id="start-easy" class="mode-button">Easy</button>
+        <button id="start-normal" class="mode-button">Normal</button>
+        <button id="start-hard" class="mode-button">Hard</button>
+      </div>
     </section>
 
     <section id="game-screen" class="screen" hidden>
@@ -51,6 +55,9 @@
       <h2 id="final-score">SCORE: 0</h2>
       <h3 id="final-longest-streak">LONGEST STREAK: 0</h3>
       <p id="liters-delivered">You helped deliver 0 liters of water!</p>
+      <footer class="end-screen-footer">
+        <a href="https://www.charitywater.org/" target="_blank" rel="noopener noreferrer">charity: water</a>
+      </footer>
     </section>
   </div>
   <script src="script.js"></script>

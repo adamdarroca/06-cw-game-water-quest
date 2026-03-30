@@ -36,8 +36,37 @@ let currentCanWasToxic = false;
 let audioContext;
 const TOXIC_CAN_INTERVAL = 7;
 const SCORE_MESSAGE_DURATION_MS = 850;
+const HARD_MODE_BLANK_GAP_MS = 180;
+const GAME_MODES = {
+  easy: {
+    spawnIntervalMs: 1200,
+    scoreMessageDurationMs: SCORE_MESSAGE_DURATION_MS
+  },
+  normal: {
+    spawnIntervalMs: 1000,
+    scoreMessageDurationMs: SCORE_MESSAGE_DURATION_MS
+  },
+  hard: {
+    spawnIntervalMs: 820,
+    scoreMessageDurationMs: 420
+  }
+};
 let cansSpawnedInCycle = 0;
 let toxicCanSlot = Math.floor(Math.random() * TOXIC_CAN_INTERVAL);
+let selectedMode = 'normal';
+let activeSpawnIntervalMs = GAME_MODES.normal.spawnIntervalMs;
+let activeScoreMessageDurationMs = GAME_MODES.normal.scoreMessageDurationMs;
+
+function setMode(mode) {
+  const modeConfig = GAME_MODES[mode] || GAME_MODES.normal;
+  selectedMode = GAME_MODES[mode] ? mode : 'normal';
+  activeSpawnIntervalMs = modeConfig.spawnIntervalMs;
+  if (selectedMode === 'hard') {
+    activeScoreMessageDurationMs = Math.max(250, activeSpawnIntervalMs - HARD_MODE_BLANK_GAP_MS);
+  } else {
+    activeScoreMessageDurationMs = modeConfig.scoreMessageDurationMs;
+  }
+}
 
 function playWaterDropletSound() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -221,7 +250,7 @@ function collectWaterCan(event) {
       streakRewardText.innerHTML = '';
       scoreUpdateText.textContent = '';
       scoreUpdateText.classList.remove('toxic-penalty');
-    }, SCORE_MESSAGE_DURATION_MS);
+    }, activeScoreMessageDurationMs);
 
     waterCan.classList.add('is-popping');
     setTimeout(() => {
@@ -246,7 +275,7 @@ function collectWaterCan(event) {
     streakRewardText.innerHTML = '';
     scoreUpdateText.textContent = '';
     scoreUpdateText.classList.remove('toxic-penalty');
-  }, SCORE_MESSAGE_DURATION_MS);
+  }, activeScoreMessageDurationMs);
 
   waterCan.classList.add('is-popping');
   setTimeout(() => {
@@ -256,8 +285,9 @@ function collectWaterCan(event) {
 }
 
 // Initializes and starts a new game
-function startGame() {
+function startGame(mode = selectedMode) {
   if (gameActive) return; // Prevent starting a new game if one is already active
+  setMode(mode);
   gameActive = true;
   clearTimeout(scoreUpdateTimeout);
   currentCans = 0;
@@ -274,7 +304,7 @@ function startGame() {
   streakRewardText.innerHTML = '';
   scoreUpdateText.textContent = '';
   createGrid(); // Set up the game grid
-  spawnInterval = setInterval(spawnWaterCan, 1000); // Spawn water cans every second
+  spawnInterval = setInterval(spawnWaterCan, activeSpawnIntervalMs);
   timerInterval = setInterval(() => {
     if (!gameActive) return;
     timeLeft -= 1;
@@ -301,7 +331,9 @@ function showEndScreen() {
   titleScreen.hidden = true;
   gameScreen.hidden = true;
   endScreen.hidden = false;
+  document.body.classList.remove('title-active');
   document.body.classList.remove('game-active');
+  document.body.classList.add('end-active');
   document.querySelector('.game-grid').innerHTML = '';
   streakRewardText.innerHTML = '';
   scoreUpdateText.textContent = '';
@@ -311,6 +343,7 @@ function showGameScreen() {
   titleScreen.hidden = true;
   endScreen.hidden = true;
   gameScreen.hidden = false;
+  document.body.classList.remove('end-active');
   document.body.classList.remove('title-active');
   document.body.classList.add('game-active');
 }
@@ -321,6 +354,7 @@ function showTitleScreen() {
   titleScreen.hidden = false;
   gameScreen.hidden = true;
   endScreen.hidden = true;
+  document.body.classList.remove('end-active');
   document.body.classList.remove('game-active');
   document.body.classList.add('title-active');
   document.querySelector('.game-grid').innerHTML = '';
@@ -334,13 +368,22 @@ function resetAndStartNewGame() {
   endGame();
   clearTimeout(scoreUpdateTimeout);
   showGameScreen();
-  startGame();
+  startGame(selectedMode);
 }
 
-// Set up click handler for the start button
-document.getElementById('start-game').addEventListener('click', () => {
+document.getElementById('start-easy').addEventListener('click', () => {
   showGameScreen();
-  startGame();
+  startGame('easy');
+});
+
+document.getElementById('start-normal').addEventListener('click', () => {
+  showGameScreen();
+  startGame('normal');
+});
+
+document.getElementById('start-hard').addEventListener('click', () => {
+  showGameScreen();
+  startGame('hard');
 });
 
 homeButton.addEventListener('click', showTitleScreen);

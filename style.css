@@ -26,7 +26,7 @@ body {
   font-family: Arial, sans-serif;
   margin: 0;
   padding: 30px;
-  background-color: #f0f0f0;
+  background-color: #fff;
   color: #333;
 }
 
@@ -39,6 +39,10 @@ body.title-active {
 }
 
 body.game-active {
+  padding: 0;
+}
+
+body.end-active {
   padding: 0;
 }
 
@@ -66,6 +70,17 @@ body.title-active .container {
 }
 
 body.game-active .container {
+  width: 100vw;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body.end-active .container {
   width: 100vw;
   min-height: 100vh;
   min-height: 100dvh;
@@ -137,7 +152,14 @@ body.game-active #game-screen {
 #end-screen {
   position: relative;
   padding-top: 8px;
+  padding-bottom: 64px;
   text-align: center;
+}
+
+body.end-active #end-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: #BF6C46;
 }
 
 #end-screen h2 {
@@ -153,6 +175,26 @@ body.game-active #game-screen {
 #end-screen p {
   margin-top: 16px;
   font-size: 20px;
+}
+
+.end-screen-footer {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+}
+
+.end-screen-footer a {
+  color: #003366;
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.end-screen-footer a:hover {
+  color: #1f7fca;
 }
 
 .home-button {
@@ -229,6 +271,7 @@ h1 img {
   display: flex;
   justify-content: space-around;
   width: 100%;
+  margin-top: 52px;
   margin-bottom: 30px;
   background-color: #f5f5f5;
   padding: 15px 0;
@@ -331,6 +374,55 @@ body.game-active .game-grid {
 
   body.game-active .score-update {
     margin-top: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .game-grid {
+    max-width: 560px;
+    gap: 18px;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 700px) {
+  body.game-active #game-screen {
+    justify-content: flex-start;
+    padding-top: 8px;
+    padding-bottom: 10px;
+    overflow-y: auto;
+  }
+
+  .stats {
+    margin-top: 48px;
+    margin-bottom: 12px;
+    padding: 10px 0;
+  }
+
+  .stats p {
+    font-size: 16px;
+  }
+
+  .game-grid {
+    max-width: min(420px, 62vh);
+    gap: 12px;
+  }
+
+  body.game-active .score-update {
+    max-width: 340px;
+    margin-top: 10px;
+    margin-bottom: 8px;
+    padding: 10px 12px;
+  }
+
+  #streak-reward-text {
+    min-height: 24px;
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+
+  .score-update p {
+    min-height: 20px;
+    font-size: 16px;
   }
 }
 
@@ -462,8 +554,18 @@ button {
   transition: background-color 0.2s;
 }
 
-#start-game {
+.mode-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 30px;
+  width: min(280px, 90vw);
+}
+
+.mode-button {
   background-color: #003366;
   font-family: 'Roboto', Arial, sans-serif;
   font-weight: 500;
+  margin: 0;
+  width: 100%;
 }
