@@ -27,6 +27,10 @@ const STREAK_REWARD_MESSAGES = {
   15: 'Community caretaker! 🫗',
   20: 'Unstopable Flow 🌊'
 };
+const TOXIC_EDUCATION_MESSAGES = [
+  'Unsafe water can spread disease.',
+  'Protected sources reduce waterborne risk.'
+];
 let timerInterval;
 let timeLeft = 30;
 let currentStreak = 0;
@@ -37,6 +41,8 @@ let audioContext;
 const TOXIC_CAN_INTERVAL = 7;
 const SCORE_MESSAGE_DURATION_MS = 850;
 const HARD_MODE_BLANK_GAP_MS = 180;
+const POINTS_PER_CLEAN_CAN = 10;
+const LITERS_PER_JERRY_CAN = 20;
 const GAME_MODES = {
   easy: {
     spawnIntervalMs: 1200,
@@ -178,6 +184,10 @@ function buildRainbowMessage(message) {
   }).join('');
 }
 
+function convertScoreToLiters(score) {
+  return (score / POINTS_PER_CLEAN_CAN) * LITERS_PER_JERRY_CAN;
+}
+
 // Creates the 3x3 game grid where items will appear
 function createGrid() {
   const grid = document.querySelector('.game-grid');
@@ -243,7 +253,8 @@ function collectWaterCan(event) {
     currentCansElement.textContent = currentCans;
     currentStreakElement.textContent = currentStreak;
     streakRewardText.innerHTML = '';
-    scoreUpdateText.textContent = '-5 Toxic!';
+    const randomToxicMessage = TOXIC_EDUCATION_MESSAGES[Math.floor(Math.random() * TOXIC_EDUCATION_MESSAGES.length)];
+    scoreUpdateText.innerHTML = `-5 Toxic!<br>${randomToxicMessage}`;
     scoreUpdateText.classList.add('toxic-penalty');
     clearTimeout(scoreUpdateTimeout);
     scoreUpdateTimeout = setTimeout(() => {
@@ -261,7 +272,7 @@ function collectWaterCan(event) {
   }
 
   playWaterDropletSound();
-  currentCans += 10;
+  currentCans += POINTS_PER_CLEAN_CAN;
   currentStreak += 1;
   longestStreak = Math.max(longestStreak, currentStreak);
   currentCansElement.textContent = currentCans;
@@ -325,9 +336,10 @@ function endGame() {
 function showEndScreen() {
   endGame();
   clearTimeout(scoreUpdateTimeout);
+  const deliveredLiters = convertScoreToLiters(currentCans);
   finalScoreElement.textContent = `SCORE: ${currentCans}`;
   finalLongestStreakElement.textContent = `LONGEST STREAK: ${longestStreak}`;
-  litersDeliveredElement.textContent = `You helped deliver ${currentCans} liters of water!`;
+  litersDeliveredElement.innerHTML = `A jerry can hold 20 liters of water.<br>You collected ${deliveredLiters} liters of water.`;
   titleScreen.hidden = true;
   gameScreen.hidden = true;
   endScreen.hidden = false;
